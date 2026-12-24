@@ -1,0 +1,18 @@
+#!/bin/sh
+# Opens files in Codeleaf: cl [file ...]
+# Files that don't exist yet are created empty.
+
+case "$1" in
+  -h | --help) echo "usage: cl [file ...]"; exit 0 ;;
+esac
+
+[ $# -eq 0 ] && exec open -a Codeleaf
+
+for file in "$@"; do
+  if [ -d "$file" ]; then
+    echo "cl: $file is a folder" >&2
+    exit 1
+  fi
+  [ -e "$file" ] || : > "$file" || exit 1
+done
+exec open -a Codeleaf -- "$@"

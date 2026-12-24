@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Offered under Open With for any text file, but ranked "Alternate" so
+       installing Codeleaf never takes over a file type by itself. -->
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>Text File</string>
+      <key>CFBundleTypeRole</key>
+      <string>Editor</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>public.text</string>
+        <string>public.source-code</string>
+        <string>public.script</string>
+        <string>public.json</string>
+        <string>public.xml</string>
+        <string>public.yaml</string>
+      </array>
+    </dict>
+    <!-- Types macOS may not know, matched by extension. -->
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>Source File</string>
+      <key>CFBundleTypeRole</key>
+      <string>Editor</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>CFBundleTypeExtensions</key>
+      <array>
+        <string>toml</string><string>rs</string><string>go</string>
+        <string>ts</string><string>tsx</string><string>jsx</string>
+        <string>mjs</string><string>cjs</string><string>mts</string><string>cts</string>
+        <string>vue</string><string>svelte</string><string>scss</string><string>less</string>
+        <string>jsonc</string><string>json5</string><string>yml</string><string>lock</string>
+        <string>env</string><string>conf</string><string>cfg</string><string>ini</string>
+        <string>sql</string><string>graphql</string><string>proto</string><string>kt</string>
+        <string>dart</string><string>lua</string><string>zig</string><string>tf</string>
+        <string>md</string><string>mdx</string>
+      </array>
+    </dict>
+  </array>
+</dict>
+</plist>
