@@ -10,6 +10,10 @@
 - **Find and replace**, go to line, folding, multiple cursors, comment toggling.
 - **Careful with your files.** Asks before closing or quitting with unsaved changes, never overwrites changes made by another program unasked, and keeps line endings and byte order marks.
 
+## Install
+
+Download the `.dmg` for your Mac (macOS 13 or later) from the [latest release](https://github.com/mmmikael/codeleaf/releases/latest), open it and drag Codeleaf to Applications. Choose `aarch64` for Apple silicon (M1 and later), `x64` for Intel, or `universal` if you're not sure.
+
 ## From the terminal
 
 `bin/cl` opens files in Codeleaf, creating any that don't exist yet. Link it into a folder on your `PATH`:
