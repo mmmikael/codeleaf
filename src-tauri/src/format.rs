@@ -8,6 +8,13 @@ use std::time::{Duration, Instant};
 
 const TIMEOUT: Duration = Duration::from_secs(10);
 
+/// How the document is indented, as shown in the status bar.
+#[derive(Clone, Copy, Debug, serde::Deserialize)]
+pub struct Indent {
+    tabs: bool,
+    size: u8,
+}
+
 struct Tool {
     program: &'static str,
     args: Vec<String>,
@@ -22,7 +29,7 @@ fn tool(program: &'static str, args: &[&str]) -> Tool {
 
 /// The formatters to try for a language, best first. All read stdin and write
 /// stdout. The file name lets them find the project's own configuration.
-fn tools(language: &str, name: &str, dir: Option<&Path>) -> Vec<Tool> {
+fn tools(language: &str, name: &str, dir: Option<&Path>, indent: Indent) -> Vec<Tool> {
     match language {
         "Rust" => {
             let edition = dir.and_then(cargo_edition).unwrap_or("2021".into());
@@ -36,7 +43,19 @@ fn tools(language: &str, name: &str, dir: Option<&Path>) -> Vec<Tool> {
             tool("ruff", &["format", "--stdin-filename", name, "-"]),
             tool("black", &["--quiet", "--stdin-filename", name, "-"]),
         ],
-        "Shell" => vec![tool("shfmt", &["-filename", name, "-"])],
+        "Shell" => {
+            // shfmt uses tabs unless told otherwise, and ignores .editorconfig
+            // as soon as it is told.
+            let configured =
+                dir.is_some_and(|d| d.ancestors().any(|d| d.join(".editorconfig").is_file()));
+            let width = if indent.tabs { 0 } else { indent.size }.to_string();
+            let mut args = vec!["-filename", name];
+            if !configured {
+                args.extend(["-i", &width]);
+            }
+            args.push("-");
+            vec![tool("shfmt", &args)]
+        }
         "C" | "C++" | "Objective-C" | "Objective-C++" | "Java" | "C#" | "ProtoBuf" => {
             vec![tool("clang-format", &["--assume-filename", name])]
         }
@@ -90,13 +109,14 @@ pub fn format_native(
     language: String,
     path: Option<PathBuf>,
     content: String,
+    indent: Indent,
 ) -> Result<Option<String>, String> {
     let dir = path.as_deref().and_then(Path::parent);
     let name = path
         .as_deref()
         .map(|p| p.to_string_lossy().into_owned())
         .unwrap_or_else(|| default_name(&language).into());
-    let tools = tools(&language, &name, dir);
+    let tools = tools(&language, &name, dir, indent);
     if tools.is_empty() {
         return Ok(None);
     }
@@ -218,10 +238,43 @@ pub fn prettier_config(path: PathBuf) -> Option<PrettierConfig> {
 mod tests {
     use super::*;
 
+    const SPACES: Indent = Indent {
+        tabs: false,
+        size: 2,
+    };
+
+    #[test]
+    fn shfmt_keeps_the_indentation_unless_the_project_sets_it() {
+        let base = std::env::temp_dir().join(format!("codeleaf-shfmt-{}", std::process::id()));
+        std::fs::create_dir_all(&base).unwrap();
+        let args = |indent| {
+            tools("Shell", "a.sh", Some(&base), indent)[0]
+                .args
+                .join(" ")
+        };
+        assert_eq!(args(SPACES), "-filename a.sh -i 2 -");
+        let tabs = Indent {
+            tabs: true,
+            size: 4,
+        };
+        assert_eq!(args(tabs), "-filename a.sh -i 0 -");
+        std::fs::write(base.join(".editorconfig"), "root = true\n").unwrap();
+        assert_eq!(args(SPACES), "-filename a.sh -");
+        std::fs::remove_dir_all(&base).unwrap();
+
+        if find_program("shfmt").is_some() {
+            let code = "if a; then\nb\nfi\n".to_string();
+            assert_eq!(
+                format_native("Shell".into(), None, code, SPACES),
+                Ok(Some("if a; then\n  b\nfi\n".into()))
+            );
+        }
+    }
+
     #[test]
     fn unknown_languages_have_no_formatter() {
         assert_eq!(
-            format_native("Brainf*ck".into(), None, "+".into()),
+            format_native("Brainf*ck".into(), None, "+".into(), SPACES),
             Ok(None)
         );
     }
@@ -231,7 +284,7 @@ mod tests {
         if find_program("rustfmt").is_none() {
             return;
         }
-        let format = |code: &str| format_native("Rust".into(), None, code.into());
+        let format = |code: &str| format_native("Rust".into(), None, code.into(), SPACES);
         assert_eq!(
             format("fn  a( ){}").unwrap().as_deref(),
             Some("fn a() {}\n")

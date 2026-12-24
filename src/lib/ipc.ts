@@ -4,6 +4,8 @@ import { invoke } from "@tauri-apps/api/core";
 import type { UnlistenFn } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 
+import type { Indent } from "./text";
+
 export interface Doc {
   path: string;
   name: string;
@@ -90,8 +92,8 @@ export const ipc = {
   removeRecent: (path: string) => invoke<void>("remove_recent", { path }),
   clearRecent: () => invoke<void>("clear_recent"),
   /** Formats with rustfmt, gofmt, … Null if the language has no formatter. */
-  formatNative: (language: string, path: string | null, content: string) =>
-    invoke<string | null>("format_native", { language, path, content }),
+  formatNative: (language: string, path: string | null, content: string, indent: Indent) =>
+    invoke<string | null>("format_native", { language, path, content, indent }),
   prettierConfig: (path: string) => invoke<PrettierConfig | null>("prettier_config", { path }),
 };
 

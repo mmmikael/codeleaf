@@ -39,7 +39,7 @@ export interface FormatRequest {
   text: string;
   language: string | null;
   path: string | null;
-  /** Used unless the project's Prettier configuration says otherwise. */
+  /** Used by Prettier and shfmt unless the project's configuration says otherwise. */
   indent: Indent;
 }
 
@@ -47,13 +47,13 @@ export interface FormatRequest {
 export class FormatError extends Error {}
 
 export async function formatCode(request: FormatRequest): Promise<string> {
-  const { text, language, path } = request;
+  const { text, language, path, indent } = request;
   if (!language) throw new FormatError("Choose a language first (bottom right).");
   const prettier = PRETTIER[language];
   if (prettier) return formatWithPrettier(request, prettier);
   let result: string | null;
   try {
-    result = await ipc.formatNative(language, path, text);
+    result = await ipc.formatNative(language, path, text, indent);
   } catch (error) {
     throw new FormatError(String(error));
   }
