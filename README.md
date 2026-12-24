@@ -34,7 +34,7 @@ Then: `cl main.rs`, `cl a.ts b.ts`, or just `cl`.
 
 All but Prettier have to be installed on your Mac.
 
-Prettier uses the nearest `.prettierrc`, `.prettierrc.json` or `package.json` if it's JSON, but ignores `plugins` and `overrides` in it. `.editorconfig`, YAML and JavaScript configuration aren't supported. Without a configuration it keeps the file's own indentation.
+Prettier uses the nearest `.prettierrc`, `.prettierrc.json` or `package.json` if it's JSON, but ignores `plugins` and `overrides` in it. For Prettier, `.editorconfig`, YAML and JavaScript configuration aren't supported. Without a configuration it keeps the file's own indentation. So does `shfmt`, which does read `.editorconfig`.
 
 ## Development
 
@@ -54,6 +54,12 @@ pnpm lint && pnpm test && cargo test --manifest-path src-tauri/Cargo.toml
 `pnpm tauri build` makes the app and a DMG in `src-tauri/target/release/bundle`, signed for this Mac only.
 
 `Cargo.lock` holds the `tauri-*` helper crates at versions that match Tauri 2.11; a plain `cargo update` moves them to ones it doesn't compile with.
+
+### Releases
+
+Pushing a tag like `v0.1.0` builds DMGs for Apple silicon, Intel and both, and uploads them to a draft GitHub release. Set the version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json` first. To build without a release, run the Build workflow by hand from the Actions tab.
+
+Builds are signed ad hoc unless these repository secrets are set: `APPLE_CERTIFICATE` (base64 `.p12`), `APPLE_CERTIFICATE_PASSWORD` and `APPLE_SIGNING_IDENTITY`; to notarise too, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` and `APPLE_API_PRIVATE_KEY`.
 
 ## License
 
